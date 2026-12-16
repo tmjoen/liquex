@@ -185,6 +185,21 @@ defmodule Liquex.Tag.IfTagTest do
   end
 
   describe "render" do
+    test "ranges are truthy even when they yield no values" do
+      assert render("{% if (1..3) %}yes{% else %}no{% endif %}") == "yes"
+      assert render("{% if (3..1) %}yes{% else %}no{% endif %}") == "yes"
+    end
+
+    test "range conditions preserve warnings from evaluating the bounds" do
+      context = Context.new(%{}, strict_variables: true, error_mode: :warn)
+      template = Liquex.parse!("{% if (1..missing) %}yes{% endif %}")
+
+      {output, context} = Liquex.render!(template, context)
+      assert IO.iodata_to_binary(output) == "yes"
+      assert [%Liquex.Error{message: message}] = context.errors
+      assert message =~ "Undefined variable: missing"
+    end
+
     test "failing if statement" do
       context = Context.new(%{"product" => %{"title" => "Not Awesome Shoes"}})
 

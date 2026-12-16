@@ -3,3 +3,6 @@
 
 <===> if_statement.liquid
 {% if true and false or true %}foo{% else %}bar{% endif %}
+{% if (1..3) %}yes{% else %}no{% endif %}
+{% unless (3..1) %}no{% else %}yes{% endunless %}
+{% if false %}no{% elsif (1..3) and true %}yes{% endif %}

@@ -6,15 +6,14 @@ defmodule Liquex.Expression do
 
   alias Liquex.Collection
 
-  @spec eval(maybe_improper_list | {:field, any} | {:literal, any}, Context.t()) ::
-          {any, Context.t()}
+  @spec eval(maybe_improper_list | Argument.argument_t(), Context.t()) :: {any, Context.t()}
   def eval([left: left, op: op, right: right], %Context{} = context) do
     {l, context} = Argument.eval(left, context)
     {r, context} = Argument.eval(right, context)
     {do_eval({l, op, r}), context}
   end
 
-  def eval({type, _} = argument, context) when type in [:field, :literal] do
+  def eval({type, _} = argument, context) when type in [:field, :literal, :inclusive_range] do
     {value, context} = Argument.eval([argument], context)
     {do_eval(value), context}
   end
